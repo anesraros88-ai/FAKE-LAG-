@@ -1,7 +1,7 @@
 /**
  * @author awu
  * @date 2026-05-26
- * @desc 配置编辑页面：新建或编辑自定义网络配置文件，支持全部网络参数的滑块调节
+ * @desc صفحة تعديل الإعدادات: إنشاء أو تعديل ملف تعريف شبكة مخصص، تدعم جميع معايير الشبكة عبر المنزلقات
  */
 package com.awu.weaknet.ui.screen
 
@@ -70,10 +70,10 @@ fun ProfileEditScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onNavigateBack) {
-                Text("← 返回")
+                Text("← رجوع")
             }
             Text(
-                if (profileId == null) "新建配置" else "编辑配置",
+                if (profileId == null) "إعدادات جديدة" else "تعديل الإعدادات",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
@@ -92,48 +92,48 @@ fun ProfileEditScreen(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("配置名称") },
+                label = { Text("اسم الإعدادات") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
             )
 
-            Text("延迟设置", style = MaterialTheme.typography.titleMedium)
-            SliderControl(label = "延迟", value = delayMs, valueRange = 0f..5000f, unit = "ms", onValueChange = { delayMs = it })
-            SliderControl(label = "抖动", value = jitterMs, valueRange = 0f..1000f, unit = "ms", onValueChange = { jitterMs = it })
+            Text("إعدادات التأخير", style = MaterialTheme.typography.titleMedium)
+            SliderControl(label = "التأخير", value = delayMs, valueRange = 0f..5000f, unit = "ms", onValueChange = { delayMs = it })
+            SliderControl(label = "التذبذب", value = jitterMs, valueRange = 0f..1000f, unit = "ms", onValueChange = { jitterMs = it })
 
-            Text("丢包 & 重发", style = MaterialTheme.typography.titleMedium)
-            SliderControl(label = "丢包率", value = packetLossPercent, valueRange = 0f..100f, unit = "%", onValueChange = { packetLossPercent = it })
-            SliderControl(label = "重发率", value = duplicatePercent, valueRange = 0f..50f, unit = "%", onValueChange = { duplicatePercent = it })
+            Text("فقدان الحزم وإعادة الإرسال", style = MaterialTheme.typography.titleMedium)
+            SliderControl(label = "نسبة فقدان الحزم", value = packetLossPercent, valueRange = 0f..100f, unit = "%", onValueChange = { packetLossPercent = it })
+            SliderControl(label = "نسبة التكرار", value = duplicatePercent, valueRange = 0f..50f, unit = "%", onValueChange = { duplicatePercent = it })
 
-            Text("速率限制", style = MaterialTheme.typography.titleMedium)
-            SliderControl(label = "上传速率", value = uploadSpeedKbps, valueRange = 0f..10000f, unit = "kbps", onValueChange = { uploadSpeedKbps = it })
-            SliderControl(label = "下载速率", value = downloadSpeedKbps, valueRange = 0f..100000f, unit = "kbps", onValueChange = { downloadSpeedKbps = it })
+            Text("تحديد السرعة", style = MaterialTheme.typography.titleMedium)
+            SliderControl(label = "سرعة الرفع", value = uploadSpeedKbps, valueRange = 0f..10000f, unit = "kbps", onValueChange = { uploadSpeedKbps = it })
+            SliderControl(label = "سرعة التنزيل", value = downloadSpeedKbps, valueRange = 0f..100000f, unit = "kbps", onValueChange = { downloadSpeedKbps = it })
 
-            Text("高级", style = MaterialTheme.typography.titleMedium)
-            SliderControl(label = "乱序缓冲", value = reorderBufferSize, valueRange = 0f..20f, unit = "个", onValueChange = { reorderBufferSize = it })
-            SliderControl(label = "篡改率", value = tamperPercent, valueRange = 0f..50f, unit = "%", onValueChange = { tamperPercent = it })
+            Text("متقدم", style = MaterialTheme.typography.titleMedium)
+            SliderControl(label = "مخزن إعادة الترتيب", value = reorderBufferSize, valueRange = 0f..20f, unit = "حزمة", onValueChange = { reorderBufferSize = it })
+            SliderControl(label = "نسبة التلاعب", value = tamperPercent, valueRange = 0f..50f, unit = "%", onValueChange = { tamperPercent = it })
 
-            Text("网络闪断", style = MaterialTheme.typography.titleMedium)
+            Text("انقطاع الشبكة", style = MaterialTheme.typography.titleMedium)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("启用闪断", style = MaterialTheme.typography.bodyMedium)
+                Text("تفعيل الانقطاع", style = MaterialTheme.typography.bodyMedium)
                 Switch(checked = disconnectEnabled, onCheckedChange = { disconnectEnabled = it })
             }
             if (disconnectEnabled) {
-                SliderControl(label = "闪断间隔", value = disconnectInterval, valueRange = 5f..120f, unit = "秒", onValueChange = { disconnectInterval = it })
-                SliderControl(label = "闪断时长", value = disconnectDuration, valueRange = 0.5f..10f, unit = "秒", onValueChange = { disconnectDuration = it })
+                SliderControl(label = "فترة الانقطاع", value = disconnectInterval, valueRange = 5f..120f, unit = "ثانية", onValueChange = { disconnectInterval = it })
+                SliderControl(label = "مدة الانقطاع", value = disconnectDuration, valueRange = 0.5f..10f, unit = "ثانية", onValueChange = { disconnectDuration = it })
             }
 
-            Text("DNS 故障", style = MaterialTheme.typography.titleMedium)
+            Text("أعطال DNS", style = MaterialTheme.typography.titleMedium)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("故障类型", style = MaterialTheme.typography.bodyMedium)
+                Text("نوع العطل", style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     DnsFaultType.entries.forEach { type ->
                         FilterChip(
@@ -148,12 +148,12 @@ fun ProfileEditScreen(
                 OutlinedTextField(
                     value = dnsHijackIp,
                     onValueChange = { dnsHijackIp = it },
-                    label = { Text("劫持 IP") },
+                    label = { Text("IP المخترق") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = dnsHijackIp.isNotBlank() && !ipValid,
                     supportingText = if (dnsHijackIp.isNotBlank() && !ipValid)
-                        {{ Text("请输入有效的 IPv4 地址") }} else null,
+                        {{ Text("أدخل عنوان IPv4 صحيح") }} else null,
                 )
             }
 
@@ -186,7 +186,7 @@ fun ProfileEditScreen(
                             onSave(profile)
                             onNavigateBack()
                         } catch (e: Exception) {
-                            Toast.makeText(context, "保存失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "فشل الحفظ: ${e.message}", Toast.LENGTH_SHORT).show()
                         }
                     }
                 },
@@ -194,7 +194,7 @@ fun ProfileEditScreen(
                 shape = RoundedCornerShape(12.dp),
                 enabled = name.isNotBlank() && ipValid,
             ) {
-                Text("保存配置")
+                Text("حفظ الإعدادات")
             }
         }
     }
