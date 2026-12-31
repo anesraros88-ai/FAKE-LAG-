@@ -1,7 +1,7 @@
 /**
  * @author awu
  * @date 2026-05-26
- * @desc VPN 服务入口：建立 TUN 虚拟网卡、管理前台通知和整体生命周期
+ * @desc مدخل خدمة VPN: إنشاء واجهة TUN الافتراضية وإدارة إشعار المقدمة ودورة الحياة الكاملة
  */
 package com.awu.weaknet.vpn
 
@@ -23,8 +23,8 @@ import com.awu.weaknet.vpn.manipulation.ManipulationPipeline
 import kotlinx.coroutines.*
 
 /**
- * VPN 服务入口，负责建立 TUN 虚拟网卡、管理前台通知和整体生命周期。
- * 作为 Android VpnService 的子类，它是系统与应用流量拦截的唯一桥梁。
+ * مدخل خدمة VPN، مسؤول عن إنشاء واجهة TUN الافتراضية وإدارة إشعار المقدمة ودورة الحياة الكاملة.
+ * بصفته فئة فرعية من Android VpnService، فهو الجسر الوحيد بين النظام واعتراض حركة المرور في التطبيق.
  */
 class WeakNetVpnService : VpnService() {
 
@@ -50,10 +50,10 @@ class WeakNetVpnService : VpnService() {
             return START_NOT_STICKY
         }
 
-        // 防止双重启动：如果已有 VPN 在运行，先停止再重建
+        // منع التشغيل المزدوج: إذا كان هناك VPN يعمل بالفعل، أوقفه أولاً ثم أعد إنشاءه
         if (vpnInterface != null) {
             Log.w(TAG, "VPN already running, restarting...")
-            stopVpnInternal() // 使用 resetForRestart() 保留用户配置
+            stopVpnInternal() // استخدم resetForRestart() للحفاظ على إعدادات المستخدم
         }
 
         val profile = VpnStateHolder.activeProfile.value ?: run {
@@ -63,7 +63,7 @@ class WeakNetVpnService : VpnService() {
 
         startForeground(NOTIFICATION_ID, buildNotification(profile.name))
         VpnStateHolder.setRunning(true)
-        isStopping.set(false) // 允许后续正常 stop
+        isStopping.set(false) // السماح بالإيقاف الطبيعي لاحقاً
 
         val selectedApps = VpnStateHolder.selectedApps.value
 
@@ -89,7 +89,7 @@ class WeakNetVpnService : VpnService() {
                 handler.run()
             }, "WeakNet-VPN").also { it.start() }
 
-            // Start floating window service (check overlay permission first)
+            // بدء خدمة النافذة العائمة (تحقق من إذن النافذة أولاً)
             try {
                 if (android.provider.Settings.canDrawOverlays(this)) {
                     val floatIntent = Intent(this, com.awu.weaknet.service.FloatingWindowService::class.java)
@@ -119,13 +119,13 @@ class WeakNetVpnService : VpnService() {
             .addAddress(VpnConfig.VIRTUAL_CLIENT, VpnConfig.VIRTUAL_PREFIX_LENGTH)
             .setMtu(VpnConfig.MTU)
             .setBlocking(true)
-        // setBlocking(true) 让 TUN fd 的 read/write 在当前线程阻塞，避免主线程空转消耗 CPU
-        // 用两条 /1 路由代替 0.0.0.0/0：部分厂商 ROM 对 /0 路由有兼容性问题，会直接忽略
+        // setBlocking(true) يجعل قراءة/كتابة TUN fd تحجب في الخيط الحالي، لتجنب دوران الخيط الرئيسي واستهلاك المعالج
+        // استخدام مسارين /1 بدلاً من 0.0.0.0/0: بعض رومات الشركات لديها مشاكل توافق مع مسار /0 وتتجاهله مباشرة
 
         builder.addRoute("0.0.0.0", 1)
         builder.addRoute("128.0.0.0", 1)
 
-        // Add multiple DNS servers (Chinese-accessible)
+        // إضافة عدة خوادم DNS (يمكن الوصول إليها في الصين)
         for (dns in VpnConfig.DNS_SERVERS) {
             builder.addDnsServer(dns)
         }
@@ -139,7 +139,7 @@ class WeakNetVpnService : VpnService() {
                 }
             }
         } else {
-            // 未选择特定应用时用 disallow 模式排除自身，让所有其他应用走 VPN
+            // عند عدم تحديد تطبيقات معينة، استخدم وضع disallow لاستبعاد التطبيق نفسه، بحيث تمر جميع التطبيقات الأخرى عبر VPN
             builder.addDisallowedApplication(packageName)
         }
 
@@ -165,8 +165,8 @@ class WeakNetVpnService : VpnService() {
     }
 
     /**
-     * VPN 内部清理逻辑（停止线程、关闭 fd、重置状态）。
-     * 不调用 stopSelf()，以便重启路径复用此方法后继续建立新 VPN。
+     * منطق التنظيف الداخلي لـ VPN (إيقاف الخيوط وإغلاق fd وإعادة تعيين الحالة).
+     * لا يستدعي stopSelf()، حتى يمكن إعادة استخدام هذه الطريقة في مسار إعادة التشغيل ثم متابعة إنشاء VPN جديد.
      */
     private fun stopVpnInternal() {
         Log.i(TAG, "Stopping VPN...")
@@ -174,7 +174,7 @@ class WeakNetVpnService : VpnService() {
         vpnHandler?.stop()
         vpnHandler = null
 
-        // 关闭 TUN fd 会使 VPN 线程的阻塞 read 抛异常退出，线程 finally 自行清理资源
+        // إغلاق TUN fd سيجعل قراءة الحجب في خيط VPN ترمي استثناءً وتخرج، والخيط ينظف الموارد بنفسه في finally
         try {
             vpnInterface?.close()
         } catch (e: Exception) {
@@ -202,7 +202,7 @@ class WeakNetVpnService : VpnService() {
             "WeakNet VPN",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Network simulation is active"
+            description = "محاكاة الشبكة نشطة"
             setShowBadge(false)
         }
         val manager = getSystemService(NotificationManager::class.java)
@@ -227,13 +227,13 @@ class WeakNetVpnService : VpnService() {
         )
 
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("WeakNet 运行中")
-            .setContentText("当前配置: $profileName")
+            .setContentTitle("FAKE-LAG يعمل")
+            .setContentText("الإعدادات الحالية: $profileName")
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentIntent(pendingIntent)
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                "停止",
+                "إيقاف",
                 stopPendingIntent
             )
             .setOngoing(true)
