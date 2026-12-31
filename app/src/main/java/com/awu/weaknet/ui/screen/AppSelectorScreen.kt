@@ -1,7 +1,7 @@
 /**
  * @author awu
  * @date 2026-05-26
- * @desc 应用选择器页面：展示已安装应用列表，支持搜索过滤和多选，确定哪些应用走 VPN
+ * @desc صفحة اختيار التطبيقات: عرض قائمة التطبيقات المثبتة، دعم البحث والفلترة والاختيار المتعدد لتحديد التطبيقات التي تمر عبر VPN
  */
 package com.awu.weaknet.ui.screen
 
@@ -33,7 +33,7 @@ fun AppSelectorScreen(
     var searchQuery by remember { mutableStateOf("") }
     val selectedApps by VpnStateHolder.selectedApps.collectAsState()
     var usePerApp by remember { mutableStateOf(selectedApps.isNotEmpty()) }
-    // VpnStateHolder 重置后 selectedApps 变空，同步 usePerApp
+    // عند إعادة تعيين VpnStateHolder تصبح selectedApps فارغة، قم بمزامنة usePerApp
     LaunchedEffect(selectedApps) {
         if (!selectedApps.isNotEmpty() && usePerApp) usePerApp = false
     }
@@ -72,7 +72,7 @@ fun AppSelectorScreen(
         .fillMaxSize()
         .windowInsetsPadding(WindowInsets.systemBars)
     ) {
-        // Top bar
+        // الشريط العلوي
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -80,10 +80,10 @@ fun AppSelectorScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onNavigateBack) {
-                Text("← 返回")
+                Text("← رجوع")
             }
             Text(
-                "应用选择",
+                "اختيار التطبيقات",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
@@ -97,18 +97,18 @@ fun AppSelectorScreen(
                     }
                 }
             ) {
-                Text(if (allFilteredSelected) "取消全选" else "全选")
+                Text(if (allFilteredSelected) "إلغاء تحديد الكل" else "تحديد الكل")
             }
         }
 
-        // Mode toggle
+        // تبديل الوضع
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("仅限制选中的应用", modifier = Modifier.weight(1f))
+            Text("تقييد التطبيقات المحددة فقط", modifier = Modifier.weight(1f))
             Switch(
                 checked = usePerApp,
                 onCheckedChange = { checked ->
@@ -121,11 +121,11 @@ fun AppSelectorScreen(
             )
         }
 
-        // Search
+        // البحث
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            label = { Text("搜索应用") },
+            label = { Text("البحث عن تطبيق") },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -133,7 +133,7 @@ fun AppSelectorScreen(
         )
 
         if (!usePerApp) {
-            // All apps mode
+            // وضع جميع التطبيقات
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -141,23 +141,23 @@ fun AppSelectorScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("当前模式：全部应用", fontWeight = FontWeight.Bold)
+                    Text("الوضع الحالي: جميع التطبيقات", fontWeight = FontWeight.Bold)
                     Text(
-                        "所有应用的网络都将被限制",
+                        "سيتم تقييد الشبكة لجميع التطبيقات",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         } else {
-            // App list
+            // قائمة التطبيقات
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 item {
                     Text(
-                        "已选择 ${selectedApps.size} 个应用",
+                        "تم تحديد ${selectedApps.size} تطبيق",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(bottom = 8.dp),
@@ -186,17 +186,17 @@ fun AppSelectorScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            title = { Text("确认清除") },
-            text = { Text("关闭应用选择将清除已选的 ${selectedApps.size} 个应用，是否继续？") },
+            title = { Text("تأكيد المسح") },
+            text = { Text("إيقاف اختيار التطبيقات سيمسح ${selectedApps.size} تطبيق محدد، هل تريد المتابعة؟") },
             confirmButton = {
                 TextButton(onClick = {
                     usePerApp = false
                     VpnStateHolder.setSelectedApps(emptySet())
                     showClearDialog = false
-                }) { Text("清除") }
+                }) { Text("مسح") }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) { Text("取消") }
+                TextButton(onClick = { showClearDialog = false }) { Text("إلغاء") }
             },
         )
     }
@@ -217,7 +217,7 @@ private fun AppItem(
     ) {
         Checkbox(checked = isSelected, onCheckedChange = { onToggle() })
         Spacer(modifier = Modifier.width(8.dp))
-        // Icon
+        // الأيقونة
         app.icon?.let { drawable ->
             androidx.compose.ui.viewinterop.AndroidView(
                 factory = { ctx ->
