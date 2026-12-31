@@ -1,7 +1,7 @@
 /**
  * @author awu
  * @date 2026-05-26
- * @desc 悬浮窗服务：使用 WindowManager + ComposeView 实现可拖动的 VPN 状态控制面板
+ * @desc خدمة النافذة العائمة: استخدام WindowManager + ComposeView لإنشاء لوحة تحكم قابلة للسحب لحالة VPN
  */
 package com.awu.weaknet.service
 
@@ -45,9 +45,9 @@ import com.awu.weaknet.ui.theme.WeakNetTheme
 import com.awu.weaknet.vpn.WeakNetVpnService
 
 /**
- * 支持拖动的 FrameLayout。
- * 通过 onInterceptTouchEvent 在检测到拖动手势时拦截触摸事件，
- * 避免 Compose 子视图消费事件导致容器无法拖动。
+ * FrameLayout يدعم السحب.
+ * يستخدم onInterceptTouchEvent لاعتراض أحداث اللمس عند اكتشاف إيماءة سحب،
+ * لتجنب قيام عناصر Compose الفرعية باستهلاك الأحداث ومنع السحب.
  */
 class DragFrameLayout(context: android.content.Context) : FrameLayout(context) {
     var layoutParamsProvider: (() -> WindowManager.LayoutParams?)? = null
@@ -125,7 +125,7 @@ class FloatingWindowService : Service(), LifecycleOwner, SavedStateRegistryOwner
         savedStateRegistryController.performRestore(null)
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
         createNotificationChannel()
-        // Start as foreground service immediately
+        // بدء الخدمة في المقدمة فوراً
         startForeground(NOTIFICATION_ID, buildNotification())
     }
 
@@ -197,11 +197,11 @@ class FloatingWindowService : Service(), LifecycleOwner, SavedStateRegistryOwner
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = screenWidth / 2 - (90 * resources.displayMetrics.density).toInt()  // Center horizontally
+            x = screenWidth / 2 - (90 * resources.displayMetrics.density).toInt()  // توسيط أفقي
             y = 100
         }
 
-        // Drag handling: 由 DragFrameLayout.onInterceptTouchEvent 处理
+        // التعامل مع السحب: يتم عبر DragFrameLayout.onInterceptTouchEvent
         container.layoutParamsProvider = { params }
         container.windowManagerProvider = { windowManager }
 
@@ -240,7 +240,7 @@ class FloatingWindowService : Service(), LifecycleOwner, SavedStateRegistryOwner
 
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
-            CHANNEL_ID, "Floating Window",
+            CHANNEL_ID, "النافذة العائمة",
             NotificationManager.IMPORTANCE_LOW
         )
         getSystemService(NotificationManager::class.java)
@@ -254,7 +254,7 @@ class FloatingWindowService : Service(), LifecycleOwner, SavedStateRegistryOwner
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("WeakNet 悬浮窗")
+            .setContentTitle("النافذة العائمة FAKE-LAG")
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
@@ -292,14 +292,14 @@ fun FloatingWindowContent(
                 .widthIn(min = 140.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Header: profile name + expand toggle
+            // الترويسة: اسم الإعدادات + زر التوسيع
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = profile?.name ?: "未选择",
+                    text = profile?.name ?: "غير محدد",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
@@ -318,7 +318,7 @@ fun FloatingWindowContent(
                 }
             }
 
-            // Speed row: upload | divider | download
+            // صف السرعة: رفع | فاصل | تنزيل
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -352,7 +352,7 @@ fun FloatingWindowContent(
                 }
             }
 
-            // Expanded controls
+            // عناصر التحكم الموسعة
             if (expanded) {
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -360,7 +360,7 @@ fun FloatingWindowContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    // Pause/Resume button
+                    // زر الإيقاف المؤقت/الاستئناف
                     Surface(
                         onClick = { onPauseResume(!isPaused) },
                         shape = RoundedCornerShape(14.dp),
@@ -372,14 +372,14 @@ fun FloatingWindowContent(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                if (isPaused) "恢复" else "暂停",
+                                if (isPaused) "استئناف" else "إيقاف مؤقت",
                                 fontSize = 11.sp,
                                 color = Color.White,
                             )
                         }
                     }
 
-                    // Stop button
+                    // زر الإيقاف
                     Surface(
                         onClick = onStop,
                         shape = RoundedCornerShape(14.dp),
@@ -390,7 +390,7 @@ fun FloatingWindowContent(
                             modifier = Modifier.padding(horizontal = 14.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text("停止", fontSize = 11.sp, color = Color(0xFFFF5252))
+                            Text("إيقاف", fontSize = 11.sp, color = Color(0xFFFF5252))
                         }
                     }
                 }
