@@ -1,7 +1,7 @@
 /**
  * @author awu
  * @date 2026-05-26
- * @desc 配置列表页面：展示用户自定义配置文件，支持新增、编辑和删除操作
+ * @desc صفحة قائمة الإعدادات: عرض إعدادات المستخدم المخصصة، تدعم الإضافة والتعديل والحذف
  */
 package com.awu.weaknet.ui.screen
 
@@ -37,7 +37,7 @@ fun ProfileListScreen(
         .fillMaxSize()
         .windowInsetsPadding(WindowInsets.systemBars)
     ) {
-        // Top bar
+        // الشريط العلوي
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -45,16 +45,16 @@ fun ProfileListScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onNavigateBack) {
-                Text("← 返回")
+                Text("← رجوع")
             }
             Text(
-                "网络配置",
+                "إعدادات الشبكة",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = { onNavigateEdit(null) }) {
-                Text("+ 新建")
+                Text("+ جديد")
             }
         }
 
@@ -65,10 +65,10 @@ fun ProfileListScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Presets section
+            // قسم الإعدادات المسبقة
             item {
                 Text(
-                    "预设配置",
+                    "الإعدادات المسبقة",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -83,12 +83,12 @@ fun ProfileListScreen(
                 )
             }
 
-            // Custom profiles section
+            // قسم الإعدادات المخصصة
             if (customProfiles.isNotEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        "自定义配置",
+                        "الإعدادات المخصصة",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -113,12 +113,12 @@ fun ProfileListScreen(
                 }
             }
 
-            // Empty state hint when no custom profiles
+            // تلميح عند عدم وجود إعدادات مخصصة
             if (customProfiles.isEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        "点击右上角 \"+ 新建\" 创建自定义弱网配置",
+                        "اضغط على \"+ جديد\" في الأعلى لإنشاء إعدادات شبكة ضعيفة مخصصة",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -176,7 +176,7 @@ private fun ProfileCard(
                     color = MaterialTheme.colorScheme.primary,
                 ) {
                     Text(
-                        "活跃",
+                        "نشط",
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.labelSmall,
@@ -231,16 +231,16 @@ private fun CustomProfileCard(
                     color = MaterialTheme.colorScheme.primary,
                 ) {
                     Text(
-                        "活跃",
+                        "نشط",
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.labelSmall,
                     )
                 }
             }
-            TextButton(onClick = onEdit) { Text("编辑", fontSize = 12.sp) }
+            TextButton(onClick = onEdit) { Text("تعديل", fontSize = 12.sp) }
             TextButton(onClick = onDelete) {
-                Text("删除", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                Text("حذف", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -250,20 +250,20 @@ private fun CustomProfileCard(
 private fun ProfileConditionSummary(profile: NetworkProfile) {
     val c = profile.condition
     val parts = mutableListOf<String>()
-    if (c.delayMs > 0) parts.add("延迟${c.delayMs}ms")
-    if (c.jitterMs > 0) parts.add("抖动${c.jitterMs}ms")
-    if (c.packetLossPercent > 0) parts.add("丢包${c.packetLossPercent}%")
+    if (c.delayMs > 0) parts.add("تأخير ${c.delayMs}ms")
+    if (c.jitterMs > 0) parts.add("تذبذب ${c.jitterMs}ms")
+    if (c.packetLossPercent > 0) parts.add("فقدان ${c.packetLossPercent}%")
     if (c.uploadSpeedKbps > 0) parts.add("↑${c.uploadSpeedKbps}kbps")
     if (c.downloadSpeedKbps > 0) parts.add("↓${c.downloadSpeedKbps}kbps")
-    if (c.duplicatePercent > 0) parts.add("重发${c.duplicatePercent}%")
-    if (c.reorderBufferSize > 0) parts.add("乱序×${c.reorderBufferSize}")
-    if (c.tamperPercent > 0) parts.add("篡改${c.tamperPercent}%")
-    if (c.disconnectEnabled) parts.add("闪断${c.disconnectIntervalMs / 1000}s/${c.disconnectDurationMs / 1000}s")
+    if (c.duplicatePercent > 0) parts.add("تكرار ${c.duplicatePercent}%")
+    if (c.reorderBufferSize > 0) parts.add("إعادة ترتيب ×${c.reorderBufferSize}")
+    if (c.tamperPercent > 0) parts.add("تلاعب ${c.tamperPercent}%")
+    if (c.disconnectEnabled) parts.add("انقطاع ${c.disconnectIntervalMs / 1000}s/${c.disconnectDurationMs / 1000}s")
     if (c.dnsFaultType != com.awu.weaknet.data.model.DnsFaultType.NONE)
         parts.add("DNS:${c.dnsFaultType.label}")
 
     if (parts.isEmpty()) {
-        Text("无限制", style = MaterialTheme.typography.labelSmall,
+        Text("غير محدود", style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline)
     } else {
         Text(
