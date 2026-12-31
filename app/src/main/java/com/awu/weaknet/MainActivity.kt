@@ -1,7 +1,7 @@
 /**
  * @author awu
  * @date 2026-05-26
- * @desc 应用主 Activity：管理 VPN 权限、通知权限、悬浮窗权限的申请流程和 Compose 导航
+ * @desc النشاط الرئيسي للتطبيق: إدارة طلبات أذونات VPN والإشعارات والنوافذ العائمة وتنقل Compose
  */
 package com.awu.weaknet
 
@@ -26,22 +26,22 @@ import com.awu.weaknet.vpn.WeakNetVpnService
 
 class MainActivity : ComponentActivity() {
 
-    // Permission state observable for Compose
+    // حالة الأذونات القابلة للملاحظة لـ Compose
     private val permissionState = mutableStateOf<PermissionUiState>(PermissionUiState.Idle)
     private val composePermissionState: State<PermissionUiState> get() = permissionState
 
-    // VPN permission
+    // إذن VPN
     private val vpnPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK) {
             startVpnService()
         } else {
-            Toast.makeText(this, "需要 VPN 权限才能工作", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "مطلوب إذن VPN للعمل", Toast.LENGTH_SHORT).show()
         }
     }
 
-    // Runtime permissions (POST_NOTIFICATIONS on Android 13+)
+    // أذونات وقت التشغيل (POST_NOTIFICATIONS على Android 13+)
     private val runtimePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
@@ -54,17 +54,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Track if VPN start was pending after permission grant
+    // تتبع ما إذا كان بدء VPN معلقاً بعد منح الإذن
     private var vpnStartPending = false
 
-    // Overlay permission
+    // إذن النافذة العائمة
     private val overlayPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
         if (Settings.canDrawOverlays(this)) {
             checkAndStartVpn()
         } else {
-            Toast.makeText(this, "需要悬浮窗权限才能显示控制面板", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "مطلوب إذن النافذة العائمة لعرض لوحة التحكم", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -84,7 +84,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Request runtime permissions on startup
+        // طلب أذونات وقت التشغيل عند البدء
         requestNeededPermissions()
     }
 
@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
     private fun requestNeededPermissions() {
         val needed = mutableListOf<String>()
 
-        // POST_NOTIFICATIONS required on Android 13+
+        // POST_NOTIFICATIONS مطلوب على Android 13+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED
@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun checkAndStartVpn() {
-        // Step 1: Check runtime permissions
+        // الخطوة 1: التحقق من أذونات وقت التشغيل
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED
@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Step 2: Check overlay permission
+        // الخطوة 2: التحقق من إذن النافذة العائمة
         checkOverlayAndStartVpn()
     }
 
@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        // Step 3: Request VPN permission
+        // الخطوة 3: طلب إذن VPN
         requestVpnPermission()
     }
 
@@ -160,7 +160,7 @@ class MainActivity : ComponentActivity() {
         if (intent != null) {
             vpnPermissionLauncher.launch(intent)
         } else {
-            // Already prepared
+            // جاهز مسبقاً
             startVpnService()
         }
     }
@@ -180,15 +180,15 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * Permission UI state exposed to Compose layer.
+ * حالة واجهة الأذونات المعروضة لطبقة Compose.
  */
 sealed class PermissionUiState {
-    /** No permission request in progress */
+    /** لا يوجد طلب إذن قيد التنفيذ */
     data object Idle : PermissionUiState()
-    /** Currently requesting these permissions */
+    /** جارٍ طلب هذه الأذونات */
     data class Requesting(val permissions: List<String>) : PermissionUiState()
-    /** All runtime permissions granted */
+    /** تم منح جميع أذونات وقت التشغيل */
     data object Granted : PermissionUiState()
-    /** Some permissions denied */
+    /** تم رفض بعض الأذونات */
     data class Denied(val permissions: List<String>) : PermissionUiState()
 }
